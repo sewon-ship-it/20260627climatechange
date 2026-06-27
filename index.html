@@ -1,0 +1,1953 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>우리학교 기후 가디언</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0f172a;
+    --surface: #1e293b;
+    --surface2: #263548;
+    --border: #334155;
+    --green: #22c55e;
+    --green-dim: rgba(34,197,94,0.15);
+    --blue: #3b82f6;
+    --blue-dim: rgba(59,130,246,0.15);
+    --amber: #f59e0b;
+    --amber-dim: rgba(245,158,11,0.15);
+    --red: #ef4444;
+    --red-dim: rgba(239,68,68,0.15);
+    --purple: #a855f7;
+    --purple-dim: rgba(168,85,247,0.15);
+    --text: #e2e8f0;
+    --muted: #94a3b8;
+    --accent: #22d3ee;
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body {
+    font-family: 'Noto Sans KR', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+  }
+
+  /* Nav */
+  .nav {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 14px 24px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    flex-wrap: wrap;
+  }
+  .nav-logo {
+    font-weight: 900;
+    font-size: 15px;
+    color: var(--accent);
+    letter-spacing: -0.5px;
+    white-space: nowrap;
+  }
+  .nav-logo span { color: var(--text); }
+  .nav-tabs {
+    display: flex;
+    gap: 4px;
+    flex-wrap: wrap;
+  }
+  .tab-btn {
+    background: none;
+    border: none;
+    padding: 7px 12px;
+    border-radius: 6px;
+    color: var(--muted);
+    font-size: 11px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-family: inherit;
+    white-space: nowrap;
+  }
+  .tab-btn.active {
+    background: var(--accent);
+    color: #0f172a;
+    font-weight: 700;
+  }
+  .tab-btn:hover:not(.active) {
+    background: var(--surface2);
+    color: var(--text);
+  }
+
+  /* Screens */
+  .screen { display: none; padding: 28px 24px; max-width: 1060px; margin: 0 auto; }
+  .screen.active { display: block; }
+
+  /* Section header */
+  .screen-header { margin-bottom: 24px; }
+  .screen-tag {
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    color: var(--accent);
+    text-transform: uppercase;
+    margin-bottom: 4px;
+  }
+  .screen-title {
+    font-size: 22px;
+    font-weight: 800;
+    line-height: 1.3;
+  }
+  .screen-desc {
+    font-size: 13px;
+    color: var(--muted);
+    margin-top: 6px;
+    line-height: 1.6;
+  }
+
+  /* Two column */
+  .two-col { display: grid; grid-template-columns: 280px 1fr; gap: 20px; }
+
+  /* Control panel */
+  .ctrl-panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+  }
+  .ctrl-group { margin-bottom: 22px; }
+  .ctrl-group:last-child { margin-bottom: 0; }
+  .ctrl-label {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 10px;
+  }
+  .slider-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+  .slider-icon { font-size: 16px; width: 22px; text-align: center; }
+  .slider-wrap { flex: 1; }
+  .slider-name { font-size: 11px; color: var(--muted); margin-bottom: 4px; }
+  input[type="range"] {
+    width: 100%;
+    height: 4px;
+    border-radius: 2px;
+    outline: none;
+    cursor: pointer;
+    -webkit-appearance: none;
+    appearance: none;
+  }
+  input[type="range"].green { accent-color: var(--green); }
+  input[type="range"].amber { accent-color: var(--amber); }
+  input[type="range"].blue  { accent-color: var(--blue); }
+  input[type="range"].red   { accent-color: var(--red); }
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 14px; height: 14px;
+    border-radius: 50%;
+    border: 2px solid var(--bg);
+    cursor: pointer;
+    background: currentColor;
+  }
+  .slider-val {
+    font-size: 13px;
+    font-weight: 700;
+    width: 48px;
+    text-align: right;
+  }
+  .slider-val.green { color: var(--green); }
+  .slider-val.amber { color: var(--amber); }
+  .slider-val.blue  { color: var(--blue); }
+  .slider-val.red   { color: var(--red); }
+
+  /* Lock button */
+  .lock-btn {
+    width: 100%;
+    padding: 9px 14px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    background: none;
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: inherit;
+    transition: all 0.2s;
+    margin-top: 6px;
+  }
+  .lock-btn.locked {
+    background: rgba(245,158,11,0.15);
+    border-color: var(--amber);
+    color: var(--amber);
+  }
+
+  /* Result panel */
+  .result-panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+  }
+
+  /* Reservoir visual */
+  .reservoir-wrap {
+    background: var(--surface2);
+    border-radius: 10px;
+    padding: 20px;
+    margin-bottom: 16px;
+    text-align: center;
+  }
+  .reservoir-label {
+    font-size: 11px;
+    color: var(--muted);
+    font-weight: 600;
+    letter-spacing: 1px;
+    margin-bottom: 14px;
+    text-transform: uppercase;
+  }
+  .reservoir-tank {
+    position: relative;
+    width: 100%;
+    max-width: 260px;
+    height: 160px;
+    border: 2px solid var(--border);
+    border-radius: 8px;
+    margin: 0 auto 12px;
+    overflow: hidden;
+    background: #0f172a;
+  }
+  .reservoir-water {
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    transition: height 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+    border-radius: 0 0 6px 6px;
+  }
+  .reservoir-pct {
+    font-size: 36px;
+    font-weight: 900;
+    line-height: 1;
+  }
+  .reservoir-unit {
+    font-size: 13px;
+    color: var(--muted);
+    margin-top: 4px;
+  }
+  .wave {
+    position: absolute;
+    top: -8px; left: -10px;
+    width: calc(100% + 20px);
+    height: 16px;
+    opacity: 0.6;
+    animation: wave 2s linear infinite;
+  }
+  @keyframes wave {
+    0% { transform: translateX(0); }
+    100% { transform: translateX(-20px); }
+  }
+
+  /* Status badge */
+  .status-badge {
+    display: inline-block;
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 700;
+    margin-top: 8px;
+  }
+
+  /* Formula */
+  .formula-display {
+    background: #0f172a;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 14px 16px;
+    font-family: 'Courier New', monospace;
+    font-size: 13px;
+    color: var(--muted);
+    margin-top: 12px;
+    line-height: 1.8;
+  }
+  .formula-display .hl { color: var(--accent); font-weight: 700; }
+  .formula-display .num { color: var(--amber); }
+
+  /* Chart area */
+  .chart-area {
+    background: var(--surface2);
+    border-radius: 10px;
+    padding: 16px;
+    margin-bottom: 16px;
+    position: relative;
+    height: 200px;
+  }
+  canvas { width: 100% !important; height: 100% !important; }
+
+  /* Tree sim */
+  .tree-controls {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 16px;
+  }
+  .species-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+    margin-bottom: 16px;
+  }
+  .species-card {
+    background: var(--surface2);
+    border: 2px solid var(--border);
+    border-radius: 8px;
+    padding: 12px 8px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .species-card.selected {
+    border-color: var(--green);
+    background: var(--green-dim);
+  }
+  .species-card .s-icon { font-size: 20px; margin-bottom: 4px; }
+  .species-card .s-name { font-size: 11px; font-weight: 700; }
+  .species-card .s-rate { font-size: 10px; color: var(--muted); }
+
+  /* Stats grid */
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+  .stat-card {
+    background: var(--surface2);
+    border-radius: 8px;
+    padding: 14px;
+    text-align: center;
+  }
+  .stat-val {
+    font-size: 22px;
+    font-weight: 900;
+    line-height: 1;
+    margin-bottom: 4px;
+  }
+  .stat-unit { font-size: 10px; color: var(--muted); font-weight: 600; }
+
+  /* Carbon footprint */
+  .cf-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+  .cf-section {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+  }
+  .cf-section h3 {
+    font-size: 14px;
+    font-weight: 700;
+    margin-bottom: 16px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--border);
+  }
+  .cf-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+  .cf-item-icon { font-size: 18px; width: 28px; }
+  .cf-item-label { flex: 1; font-size: 12px; }
+  .cf-select {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 5px 10px;
+    color: var(--text);
+    font-size: 12px;
+    font-family: inherit;
+    cursor: pointer;
+    width: 100%;
+    margin-top: 4px;
+  }
+  .cf-result {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 24px;
+    text-align: center;
+    margin-top: 16px;
+  }
+  .cf-total-val {
+    font-size: 48px;
+    font-weight: 900;
+    color: var(--amber);
+    line-height: 1;
+  }
+  .cf-total-unit { font-size: 14px; color: var(--muted); margin-top: 6px; }
+  .cf-trees {
+    background: var(--green-dim);
+    border-radius: 8px;
+    padding: 14px;
+    margin-top: 16px;
+    font-size: 13px;
+  }
+  .cf-trees .trees-num {
+    font-size: 28px;
+    font-weight: 900;
+    color: var(--green);
+    display: block;
+  }
+
+  /* Confound viz */
+  .confound-wrap { background: var(--surface2); border-radius: 10px; padding: 16px; }
+  .confound-insight {
+    background: var(--amber-dim);
+    border: 1px solid var(--amber);
+    border-radius: 8px;
+    padding: 14px 16px;
+    margin-top: 12px;
+    font-size: 13px;
+    line-height: 1.6;
+  }
+
+  /* ===== TREND SCREEN styles ===== */
+  .trend-intro {
+    background: linear-gradient(135deg, rgba(239,68,68,0.15), rgba(245,158,11,0.1));
+    border: 1px solid rgba(239,68,68,0.4);
+    border-radius: 14px;
+    padding: 24px;
+    margin-bottom: 24px;
+  }
+  .trend-intro h2 {
+    font-size: 18px;
+    font-weight: 800;
+    color: #fca5a5;
+    margin-bottom: 10px;
+  }
+  .trend-intro p {
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 1.7;
+  }
+
+  .fact-cards {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    margin-bottom: 28px;
+  }
+  .fact-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px;
+    text-align: center;
+  }
+  .fact-card .fc-icon { font-size: 28px; margin-bottom: 8px; }
+  .fact-card .fc-val {
+    font-size: 26px;
+    font-weight: 900;
+    line-height: 1;
+    margin-bottom: 4px;
+  }
+  .fact-card .fc-label { font-size: 11px; color: var(--muted); line-height: 1.5; }
+
+  .trend-section {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 20px;
+  }
+  .trend-section-title {
+    font-size: 14px;
+    font-weight: 700;
+    margin-bottom: 6px;
+  }
+  .trend-section-desc {
+    font-size: 12px;
+    color: var(--muted);
+    margin-bottom: 16px;
+    line-height: 1.6;
+  }
+  .trend-chart-wrap {
+    background: var(--surface2);
+    border-radius: 10px;
+    padding: 16px;
+    height: 240px;
+    position: relative;
+  }
+  .trend-chart-wrap canvas { width: 100% !important; height: 100% !important; }
+
+  .prediction-box {
+    background: linear-gradient(135deg, var(--red-dim), var(--amber-dim));
+    border: 1px solid rgba(239,68,68,0.4);
+    border-radius: 10px;
+    padding: 16px;
+    margin-top: 12px;
+    font-size: 13px;
+    line-height: 1.7;
+  }
+  .prediction-box strong { color: #fca5a5; }
+
+  /* Season bar */
+  .season-bar-wrap {
+    display: flex;
+    gap: 4px;
+    margin: 16px 0;
+    border-radius: 8px;
+    overflow: hidden;
+    height: 44px;
+  }
+  .season-seg {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    font-weight: 700;
+    transition: all 0.6s ease;
+    white-space: nowrap;
+    overflow: hidden;
+  }
+
+  /* Year slider for trend */
+  .year-slider-wrap {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 16px;
+    background: var(--surface2);
+    border-radius: 10px;
+    padding: 14px 18px;
+  }
+  .year-slider-wrap label {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+  .year-display {
+    font-size: 20px;
+    font-weight: 900;
+    color: var(--accent);
+    white-space: nowrap;
+    min-width: 60px;
+  }
+
+  .data-source {
+    font-size: 10px;
+    color: var(--muted);
+    margin-top: 10px;
+    opacity: 0.7;
+  }
+  .data-source a { color: var(--accent); text-decoration: none; }
+  .data-source a:hover { text-decoration: underline; }
+
+  /* reservoir concept box */
+  .concept-box {
+    background: var(--blue-dim);
+    border: 1px solid var(--blue);
+    border-radius: 10px;
+    padding: 16px 18px;
+    margin-bottom: 16px;
+    font-size: 13px;
+    line-height: 1.8;
+  }
+  .concept-box .cb-title {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--accent);
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  /* flood/drought context */
+  .context-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+  .context-card {
+    border-radius: 10px;
+    padding: 14px;
+    font-size: 12px;
+    line-height: 1.7;
+  }
+  .context-card.flood {
+    background: var(--blue-dim);
+    border: 1px solid var(--blue);
+  }
+  .context-card.drought {
+    background: var(--amber-dim);
+    border: 1px solid var(--amber);
+  }
+  .context-card h4 {
+    font-size: 13px;
+    font-weight: 700;
+    margin-bottom: 6px;
+  }
+  .context-card.flood h4 { color: var(--blue); }
+  .context-card.drought h4 { color: var(--amber); }
+
+  /* Quiz box */
+  .quiz-box {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px 18px;
+    margin-top: 12px;
+  }
+  .quiz-box p {
+    font-size: 13px;
+    font-weight: 700;
+    margin-bottom: 10px;
+    color: var(--accent);
+  }
+  .quiz-opts {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .quiz-opt {
+    padding: 8px 16px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    font-family: inherit;
+    transition: all 0.2s;
+  }
+  .quiz-opt:hover { border-color: var(--accent); color: var(--accent); }
+  .quiz-opt.correct { background: var(--green-dim); border-color: var(--green); color: var(--green); }
+  .quiz-opt.wrong { background: var(--red-dim); border-color: var(--red); color: var(--red); }
+  .quiz-result {
+    margin-top: 10px;
+    font-size: 12px;
+    line-height: 1.7;
+    min-height: 20px;
+  }
+
+  @media (max-width: 700px) {
+    .two-col { grid-template-columns: 1fr; }
+    .stats-grid { grid-template-columns: 1fr 1fr; }
+    .cf-grid { grid-template-columns: 1fr; }
+    .species-grid { grid-template-columns: repeat(2, 1fr); }
+    .fact-cards { grid-template-columns: repeat(2, 1fr); }
+    .context-grid { grid-template-columns: 1fr; }
+    .nav-tabs { overflow-x: auto; }
+  }
+</style>
+</head>
+<body>
+
+<div class="nav">
+  <div class="nav-logo">🌍 기후<span>가디언</span></div>
+  <div class="nav-tabs">
+    <button class="tab-btn" onclick="showScreen('s0')">📈 기후 추세</button>
+    <button class="tab-btn active" onclick="showScreen('s1')">📊 저수율 대응관계</button>
+    <button class="tab-btn" onclick="showScreen('s2')">🔍 교란변수 발견</button>
+    <button class="tab-btn" onclick="showScreen('s3')">🌳 나무 탄소</button>
+    <button class="tab-btn" onclick="showScreen('s4')">👣 탄소발자국</button>
+  </div>
+</div>
+
+<!-- ==================== SCREEN 0: 기후 추세 ==================== -->
+<div id="s0" class="screen">
+  <div class="screen-header">
+    <div class="screen-tag">Screen 00 · 기후변화 심각성</div>
+    <div class="screen-title">여름이 길어지고 있어요 — 앞으로 얼마나 더?</div>
+    <div class="screen-desc">실제 기상청 관측 데이터(1912~2024년)와 미래 시나리오를 탐구해보세요. 계절이 바뀌면 가뭄·홍수도 달라집니다.</div>
+  </div>
+
+  <!-- Hero fact cards -->
+  <div class="fact-cards">
+    <div class="fact-card">
+      <div class="fc-icon">☀️</div>
+      <div class="fc-val" style="color: var(--red);">+25일</div>
+      <div class="fc-label">최근 30년간<br>여름이 길어진 날수</div>
+    </div>
+    <div class="fact-card">
+      <div class="fc-icon">🍂</div>
+      <div class="fc-val" style="color: var(--amber);">−8일</div>
+      <div class="fc-label">가을이<br>짧아진 날수</div>
+    </div>
+    <div class="fact-card">
+      <div class="fc-icon">🌧️</div>
+      <div class="fc-val" style="color: var(--blue);">+17mm</div>
+      <div class="fc-label">10년마다 늘어나는<br>연간 강수량</div>
+    </div>
+    <div class="fact-card">
+      <div class="fc-icon">⛈️</div>
+      <div class="fc-val" style="color: var(--purple);">집중</div>
+      <div class="fc-label">비 오는 날 줄고<br>한번에 폭우로</div>
+    </div>
+  </div>
+
+  <!-- 1. 계절 길이 변화 인터랙티브 -->
+  <div class="trend-section">
+    <div class="trend-section-title">📅 연도를 바꿔보세요 — 계절이 어떻게 변하나요?</div>
+    <div class="trend-section-desc">슬라이더를 움직여 과거→현재→미래로 계절 비율이 어떻게 달라지는지 확인해보세요. (기상청 113년 관측 데이터 + SSP5-8.5 미래 시나리오)</div>
+
+    <div class="year-slider-wrap">
+      <label>🕐 연도:</label>
+      <input type="range" id="yearSlider" class="blue" min="1920" max="2090" value="2000" step="10" oninput="updateSeasonBar()" style="flex:1;">
+      <div class="year-display" id="yearDisplay">2000</div>
+    </div>
+
+    <div class="season-bar-wrap" id="seasonBar">
+      <!-- filled by JS -->
+    </div>
+    <div style="display:flex; gap:16px; font-size:11px; color:var(--muted); margin-bottom:14px; flex-wrap:wrap;">
+      <span style="display:flex;align-items:center;gap:5px;"><span style="width:12px;height:12px;background:#86efac;border-radius:2px;display:inline-block;"></span>봄</span>
+      <span style="display:flex;align-items:center;gap:5px;"><span style="width:12px;height:12px;background:#ef4444;border-radius:2px;display:inline-block;"></span>여름</span>
+      <span style="display:flex;align-items:center;gap:5px;"><span style="width:12px;height:12px;background:#f59e0b;border-radius:2px;display:inline-block;"></span>가을</span>
+      <span style="display:flex;align-items:center;gap:5px;"><span style="width:12px;height:12px;background:#93c5fd;border-radius:2px;display:inline-block;"></span>겨울</span>
+    </div>
+    <div id="seasonSummary" style="font-size:13px; color:var(--text); line-height:1.7; background:var(--surface2); border-radius:8px; padding:14px;"></div>
+  </div>
+
+  <!-- 2. 추세선: 학생이 직접 긋기 -->
+  <div class="trend-section">
+    <div class="trend-section-title">✏️ 내가 직접 추세선을 그어볼게요! — 어느 직선이 가장 좋을까?</div>
+    <div class="trend-section-desc">
+      실제 관측 데이터의 점들을 가장 잘 설명하는 선을 <strong style="color:var(--accent)">추세선</strong>이라고 해요.
+      아래 슬라이더로 직선의 <strong>기울기</strong>와 <strong>위치(절편)</strong>를 직접 조절해보세요.
+      점과 직선 사이의 빨간 <strong>틈(거리)</strong>이 작아질수록 더 좋은 추세선이에요!
+    </div>
+
+    <!-- 슬라이더 컨트롤 -->
+    <div style="background:var(--surface2); border-radius:10px; padding:16px 20px; margin-bottom:12px; display:grid; grid-template-columns:1fr 1fr; gap:16px;">
+      <div>
+        <div style="font-size:11px; font-weight:700; color:var(--muted); margin-bottom:8px; letter-spacing:1px;">📐 기울기 (10년마다 여름이 얼마나 늘어날까?)</div>
+        <div style="display:flex; align-items:center; gap:10px;">
+          <input type="range" id="trendSlope" class="amber" min="0.1" max="0.8" value="0.3" step="0.05" oninput="updateTrendDraw()" style="flex:1;">
+          <span id="trendSlopeVal" style="color:var(--amber); font-weight:700; font-size:14px; min-width:60px;">0.30일/년</span>
+        </div>
+      </div>
+      <div>
+        <div style="font-size:11px; font-weight:700; color:var(--muted); margin-bottom:8px; letter-spacing:1px;">↕️ 위치 (직선을 위아래로 이동)</div>
+        <div style="display:flex; align-items:center; gap:10px;">
+          <input type="range" id="trendIntercept" class="blue" min="-500" max="500" value="0" step="10" oninput="updateTrendDraw()" style="flex:1;">
+          <span id="trendInterceptVal" style="color:var(--blue); font-weight:700; font-size:14px; min-width:40px;">±0</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- SSE 피드백 바 -->
+    <div style="background:var(--surface); border:1px solid var(--border); border-radius:10px; padding:14px 18px; margin-bottom:12px; display:flex; align-items:center; gap:16px; flex-wrap:wrap;">
+      <div style="flex:1;">
+        <div style="font-size:11px; color:var(--muted); margin-bottom:4px;">📏 틈² 합계 (SSE) — 이게 작을수록 좋은 추세선!</div>
+        <div style="background:var(--surface2); border-radius:6px; height:12px; overflow:hidden; position:relative;">
+          <div id="sseBar" style="height:100%; background:var(--red); border-radius:6px; transition:width 0.3s; width:100%;"></div>
+        </div>
+      </div>
+      <div style="text-align:center; min-width:100px;">
+        <div id="sseVal" style="font-size:22px; font-weight:900; color:var(--red);">—</div>
+        <div style="font-size:10px; color:var(--muted);">틈² 합계</div>
+      </div>
+      <div id="sseBadge" style="font-size:13px; font-weight:700; padding:8px 14px; border-radius:8px; background:var(--surface2); color:var(--muted);">직선을 조절해봐요</div>
+    </div>
+
+    <!-- 차트 -->
+    <div class="trend-chart-wrap" style="height:280px;">
+      <canvas id="summerTrendChart"></canvas>
+    </div>
+
+    <!-- 2050 예측 결과 -->
+    <div id="trendPredBox" class="prediction-box" style="margin-top:12px;">
+      <strong>📍 내 추세선으로 예측:</strong>
+      슬라이더를 조절해 <strong style="color:#fca5a5">틈² 합계가 가장 작은</strong> 추세선을 찾아보세요.
+      최적 추세선을 찾으면 <strong>2050년 여름이 몇 일인지</strong> 자동으로 예측돼요!
+    </div>
+    <div style="margin-top:8px; background:var(--surface2); border-radius:8px; padding:12px 16px; font-size:12px; color:var(--muted); line-height:1.7;">
+      💡 <strong style="color:var(--text);">추세선이란?</strong> 점들에서 전체적으로 가장 가까운 직선이에요.
+      점과 직선 사이 거리(틈)를 제곱해서 모두 더한 값(틈² 합계)이 <strong style="color:var(--accent)">가장 작을 때</strong> 가장 좋은 추세선입니다.
+      이 선을 미래로 연장하면 앞으로 어떻게 될지 예상할 수 있어요.
+    </div>
+    <div class="data-source">📌 출처: 기상청 「우리나라 113년 기후변화 분석 보고서」(2024) | <a href="https://www.climate.go.kr" target="_blank">기상청 기후정보포털</a></div>
+  </div>
+
+  <!-- 3. 강수량 변화 추세 (홍수·가뭄 위험) -->
+  <div class="trend-section">
+    <div class="trend-section-title">💧 강수량이 '집중호우'로 바뀌고 있어요</div>
+    <div class="trend-section-desc">연간 비는 늘지만, 비 오는 날수는 오히려 줄고 있어요. 한 번에 쏟아지는 폭우가 늘었다는 뜻입니다. 가뭄과 홍수가 동시에 심해지는 이유입니다.</div>
+    <div class="trend-chart-wrap" style="height:220px;">
+      <canvas id="rainfallTrendChart"></canvas>
+    </div>
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:12px;">
+      <div style="background:var(--amber-dim); border:1px solid var(--amber); border-radius:8px; padding:12px; font-size:12px; line-height:1.7;">
+        <strong style="color:var(--amber);">🏜️ 가뭄이 더 심해지는 이유</strong><br>
+        여름 집중호우가 끝나면 한동안 비가 안 와요. 봄·가을 강수량이 줄어 저수지가 비어있는 기간이 길어집니다.
+      </div>
+      <div style="background:var(--blue-dim); border:1px solid var(--blue); border-radius:8px; padding:12px; font-size:12px; line-height:1.7;">
+        <strong style="color:var(--blue);">🌊 홍수가 더 위험해지는 이유</strong><br>
+        집중호우 때 단시간에 댐에 물이 넘쳐 방류를 해야 해요. 강 수위가 급격히 올라 홍수 피해가 커집니다.
+      </div>
+    </div>
+    <div class="data-source">📌 출처: 기상청 113년 기후변화 분석 보고서 — 강수일수: 10년당 −0.68일, 강수량: 10년당 +17.83mm</div>
+  </div>
+
+  <!-- 4. 저수율 중요성 미리 보기 -->
+  <div style="background:linear-gradient(135deg, rgba(34,197,94,0.1), rgba(59,130,246,0.1)); border:1px solid rgba(34,197,94,0.4); border-radius:14px; padding:20px; margin-bottom:8px;">
+    <div style="font-size:14px; font-weight:800; color:var(--green); margin-bottom:10px;">🎯 그래서 다음 화면에서 탐구할 것은?</div>
+    <div style="font-size:13px; color:var(--muted); line-height:1.8;">
+      기후변화로 여름이 길어지고, 비가 '몰아서' 오게 되면 — <strong style="color:var(--text)">저수율(댐·저수지에 물이 얼마나 찼는지)</strong>이 훨씬 불안정해집니다.
+      저수율이 너무 높으면 홍수 위험, 너무 낮으면 가뭄 위험이에요.
+      다음 화면에서 강수량·기온·풍속이 저수율에 어떤 영향을 미치는지 직접 탐구해봐요!
+    </div>
+    <button onclick="showScreen('s1')" style="margin-top:14px; padding:10px 22px; border-radius:8px; background:var(--green); border:none; color:#0f172a; font-size:13px; font-weight:700; cursor:pointer; font-family:inherit;">📊 대응관계 탐구 시작 →</button>
+  </div>
+</div>
+
+<!-- ==================== SCREEN 1: 대응관계 + 저수율 개념 ==================== -->
+<div id="s1" class="screen active">
+  <div class="screen-header">
+    <div class="screen-tag">Screen 01 · 수학 5-1 대응관계 + 저수율 개념</div>
+    <div class="screen-title">저수율이란 뭘까? 강수량 → 저수율: 대응관계를 찾아라!</div>
+    <div class="screen-desc">슬라이더를 움직이며 변수를 바꿔보세요. 어떤 양이 변할 때 저수율이 어떻게 변하나요?</div>
+  </div>
+
+  <!-- 저수율 개념 박스 -->
+  <div class="concept-box">
+    <div class="cb-title">💡 저수율(貯水率)이란?</div>
+    <div style="font-size:13px; line-height:1.8;">
+      저수지나 댐이 <strong>물을 얼마나 담고 있는지</strong>를 백분율(%)로 나타낸 것이에요.
+      물통에 물이 얼마나 차 있는가?를 생각하면 쉬워요.<br>
+      <strong>저수율 100%</strong> = 댐이 꽉 참 &nbsp;|&nbsp; <strong>저수율 0%</strong> = 댐이 완전히 빔
+    </div>
+  </div>
+
+  <!-- 홍수/가뭄 맥락 -->
+  <div class="context-grid">
+    <div class="context-card flood">
+      <h4>🌊 홍수 맥락: 저수율이 너무 높으면?</h4>
+      집중호우로 댐에 물이 가득 차면 더 이상 저장할 공간이 없어요.<br>
+      → 댐 범람을 막기 위해 <strong>물을 강으로 방류</strong>해야 해요.<br>
+      → 강 수위가 갑자기 높아져 <strong>홍수 위험</strong>이 생겨요.<br>
+      <span style="font-size:11px; color:var(--blue); margin-top:4px; display:block;">💧 기후변화로 집중호우가 잦아지면 이런 상황이 더 자주 생겨요!</span>
+    </div>
+    <div class="context-card drought">
+      <h4>🏜️ 가뭄 맥락: 저수율이 너무 낮으면?</h4>
+      오랫동안 비가 오지 않거나 기온이 높으면 물이 증발해요.<br>
+      → 농업용수, 생활용수가 <strong>부족</strong>해져요.<br>
+      → 극심하면 제한 급수, 농작물 피해가 발생해요.<br>
+      <span style="font-size:11px; color:var(--amber); margin-top:4px; display:block;">🌡️ 기후변화로 여름이 길어지면 증발량이 늘어 가뭄이 더 심해져요!</span>
+    </div>
+  </div>
+
+  <div class="two-col">
+    <div class="ctrl-panel">
+      <div class="ctrl-group">
+        <div class="ctrl-label">🌦️ 기상 조건 조절</div>
+        <div class="slider-row">
+          <div class="slider-icon">☁️</div>
+          <div class="slider-wrap">
+            <div class="slider-name">강수량 (mm)</div>
+            <input type="range" id="rain1" class="green" min="0" max="80" value="30" oninput="updateS1()">
+          </div>
+          <div class="slider-val green" id="rainVal1">30</div>
+        </div>
+        <div class="slider-row">
+          <div class="slider-icon">🌡️</div>
+          <div class="slider-wrap">
+            <div class="slider-name">기온 (°C)</div>
+            <input type="range" id="temp1" class="amber" min="5" max="38" value="20" oninput="updateS1()">
+          </div>
+          <div class="slider-val amber" id="tempVal1">20</div>
+        </div>
+        <div class="slider-row">
+          <div class="slider-icon">💨</div>
+          <div class="slider-wrap">
+            <div class="slider-name">풍속 (m/s)</div>
+            <input type="range" id="wind1" class="blue" min="0" max="15" value="4" step="0.5" oninput="updateS1()">
+          </div>
+          <div class="slider-val blue" id="windVal1">4.0</div>
+        </div>
+      </div>
+
+      <div class="ctrl-group">
+        <div class="ctrl-label">📐 수학적 대응관계</div>
+        <div class="formula-display">
+          <span class="hl">저수율</span> = 40<br>
+          + <span class="num">0.35</span> × 강수량 <span style="color:var(--green)">(양의 대응↑)</span><br>
+          − <span class="num">0.4</span> × (기온−20) <span style="color:var(--red)">(음의 대응↓)</span><br>
+          − <span class="num">0.6</span> × 풍속 <span style="color:var(--red)">(음의 대응↓)</span>
+        </div>
+      </div>
+
+      <div class="ctrl-group">
+        <div class="ctrl-label">🔑 대응 관계 종류</div>
+        <div style="display:flex; flex-direction:column; gap:6px; font-size:12px;">
+          <div style="display:flex; align-items:center; gap:8px;">
+            <span style="color:var(--green); font-weight:700;">↑ 양의 대응</span>
+            <span style="color:var(--muted);">강수량 ↑ → 저수율 ↑</span>
+          </div>
+          <div style="display:flex; align-items:center; gap:8px;">
+            <span style="color:var(--red); font-weight:700;">↓ 음의 대응</span>
+            <span style="color:var(--muted);">기온 ↑ → 저수율 ↓</span>
+          </div>
+          <div style="display:flex; align-items:center; gap:8px;">
+            <span style="color:var(--red); font-weight:700;">↓ 음의 대응</span>
+            <span style="color:var(--muted);">풍속 ↑ → 저수율 ↓</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div>
+      <div class="result-panel">
+        <div class="reservoir-wrap">
+          <div class="reservoir-label">💧 현재 저수율</div>
+          <div class="reservoir-tank">
+            <div class="reservoir-water" id="waterLevel" style="height:50%; background: linear-gradient(to bottom, #3b82f6, #1d4ed8);">
+              <svg class="wave" viewBox="0 0 200 16" xmlns="http://www.w3.org/2000/svg">
+                <path d="M0,8 C30,0 70,16 100,8 C130,0 170,16 200,8 L200,16 L0,16 Z" fill="rgba(255,255,255,0.3)"/>
+              </svg>
+            </div>
+          </div>
+          <div class="reservoir-pct" id="pctDisplay" style="color: var(--blue);">50%</div>
+          <div class="reservoir-unit">저수율 (%)</div>
+          <div id="reservoirStatus" class="status-badge" style="background:var(--blue-dim); color:var(--blue); border:1px solid var(--blue);">정상</div>
+        </div>
+
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-val" style="color:var(--green)" id="rainStat">30</div>
+            <div class="stat-unit">강수량 (mm)</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-val" style="color:var(--amber)" id="tempStat">20</div>
+            <div class="stat-unit">기온 (°C)</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-val" style="color:var(--blue)" id="windStat">4.0</div>
+            <div class="stat-unit">풍속 (m/s)</div>
+          </div>
+        </div>
+
+        <div class="chart-area">
+          <canvas id="lineChart1"></canvas>
+        </div>
+
+        <!-- 예측 퀴즈 -->
+        <div class="quiz-box">
+          <p>🎯 예측 퀴즈: 강수량이 50mm이고 기온 20°C, 풍속 4m/s이면 저수율은?</p>
+          <div class="quiz-opts">
+            <button class="quiz-opt" onclick="checkQuiz1(this, false)">① 약 40%</button>
+            <button class="quiz-opt" onclick="checkQuiz1(this, true)">② 약 58%</button>
+            <button class="quiz-opt" onclick="checkQuiz1(this, false)">③ 약 70%</button>
+            <button class="quiz-opt" onclick="checkQuiz1(this, false)">④ 약 25%</button>
+          </div>
+          <div class="quiz-result" id="quiz1Result"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== SCREEN 2: 교란변수 발견 ==================== -->
+<div id="s2" class="screen">
+  <div class="screen-header">
+    <div class="screen-tag">Screen 02 · 교란변수 탐구</div>
+    <div class="screen-title">기온이 높으면 물이 더 많아질까?</div>
+    <div class="screen-desc">교사가 말했어요: "기온이 높을수록 저수율이 높아진다!" — 이게 정말 맞을까요? 직접 확인해보세요.</div>
+  </div>
+
+  <div class="two-col">
+    <div class="ctrl-panel">
+      <div class="ctrl-group">
+        <div class="ctrl-label">🌡️ 기온 조절</div>
+        <div class="slider-row">
+          <div class="slider-icon">🌡️</div>
+          <div class="slider-wrap">
+            <div class="slider-name">기온 (°C)</div>
+            <input type="range" id="temp2" class="amber" min="5" max="38" value="20" oninput="updateS2()">
+          </div>
+          <div class="slider-val amber" id="tempVal2">20</div>
+        </div>
+      </div>
+
+      <div class="ctrl-group">
+        <div class="ctrl-label">🔒 강수량 고정 (교란변수 통제)</div>
+        <div style="background: var(--surface2); border-radius:8px; padding:14px; font-size:12px; color:var(--muted); margin-bottom:10px; line-height:1.6;">
+          강수량을 고정하면 → 기온의 <em>진짜 영향</em>만 볼 수 있어요. 한국 여름은 기온도 높고 비도 많이 오기 때문에, 고정하지 않으면 헷갈려요!
+        </div>
+        <button class="lock-btn" id="lockBtn" onclick="toggleLock()">🔓 강수량 고정 OFF</button>
+        <div class="slider-row" style="margin-top:12px;" id="rainCtrl2">
+          <div class="slider-icon">☁️</div>
+          <div class="slider-wrap">
+            <div class="slider-name">강수량 (mm)</div>
+            <input type="range" id="rain2" class="green" min="0" max="80" value="40" oninput="updateS2()">
+          </div>
+          <div class="slider-val green" id="rainVal2">40</div>
+        </div>
+      </div>
+
+      <div class="confound-insight" id="confoundMsg">
+        <strong>🤔 관찰해보세요:</strong><br>
+        현재 강수량이 자유롭게 변합니다. 기온이 오르면 어떻게 보이나요?
+      </div>
+    </div>
+
+    <div class="result-panel">
+      <div class="reservoir-wrap">
+        <div class="reservoir-label">💧 저수율</div>
+        <div class="reservoir-tank">
+          <div class="reservoir-water" id="waterLevel2" style="height:50%; background: linear-gradient(to bottom, #3b82f6, #1d4ed8);">
+            <svg class="wave" viewBox="0 0 200 16" xmlns="http://www.w3.org/2000/svg">
+              <path d="M0,8 C30,0 70,16 100,8 C130,0 170,16 200,8 L200,16 L0,16 Z" fill="rgba(255,255,255,0.3)"/>
+            </svg>
+          </div>
+        </div>
+        <div class="reservoir-pct" id="pctDisplay2" style="color: var(--blue);">50%</div>
+      </div>
+
+      <div class="confound-wrap">
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:12px;">
+          <div style="background:var(--surface); border-radius:8px; padding:14px; text-align:center;">
+            <div style="font-size:10px; color:var(--muted); margin-bottom:4px;">🔓 고정 전</div>
+            <div style="font-size:12px; color:var(--amber);" id="msg_unlocked">여름엔 기온↑ + 비↑ 동시에 → 겉보기엔 양의 상관!</div>
+          </div>
+          <div style="background:var(--surface); border-radius:8px; padding:14px; text-align:center;">
+            <div style="font-size:10px; color:var(--muted); margin-bottom:4px;">🔒 고정 후</div>
+            <div style="font-size:12px; color:var(--green);" id="msg_locked">비를 같게 하면 → 기온↑ = 저수율↓ 진짜 관계 발견!</div>
+          </div>
+        </div>
+        <div style="background:var(--surface); border-radius:8px; padding:14px;">
+          <div style="font-size:11px; font-weight:700; color:var(--muted); margin-bottom:8px; letter-spacing:1px;">💡 교란변수</div>
+          <div style="font-size:13px; line-height:1.7;">
+            <strong style="color:var(--amber);">계절 (여름철 집중호우)</strong>가 기온과 저수율 모두에 영향을 줘서, 기온의 <em>진짜</em> 영향을 가리고 있었어요.
+            이것이 <strong>교란변수</strong>!
+          </div>
+        </div>
+      </div>
+
+      <!-- 예측 퀴즈 -->
+      <div class="quiz-box" style="margin-top:12px;">
+        <p>🎯 예측 퀴즈: 기후변화로 여름이 더 길고 더워지면 저수율은?</p>
+        <div class="quiz-opts">
+          <button class="quiz-opt" onclick="checkQuiz2(this, false)">① 올라간다</button>
+          <button class="quiz-opt" onclick="checkQuiz2(this, true)">② 내려간다</button>
+          <button class="quiz-opt" onclick="checkQuiz2(this, false)">③ 변하지 않는다</button>
+        </div>
+        <div class="quiz-result" id="quiz2Result"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== SCREEN 3: 나무 탄소 ==================== -->
+<div id="s3" class="screen">
+  <div class="screen-header">
+    <div class="screen-tag">Screen 03 · 나무 수 ↔ 탄소흡수량 대응관계</div>
+    <div class="screen-title">나무를 심으면 탄소가 얼마나 줄어들까?</div>
+    <div class="screen-desc">나무 종류마다 CO₂ 흡수량이 달라요 — 이 차이가 바로 교란변수(수종)의 영향입니다!</div>
+  </div>
+
+  <div class="tree-controls">
+    <div style="margin-bottom:14px; font-size:12px; font-weight:700; color:var(--muted); letter-spacing:1px;">🌳 나무 수종 선택 (비교할 종 클릭)</div>
+    <div class="species-grid">
+      <div class="species-card selected" onclick="selectSpecies(this, '소나무', 7)">
+        <div class="s-icon">🌲</div>
+        <div class="s-name">소나무</div>
+        <div class="s-rate">7 kg/년</div>
+      </div>
+      <div class="species-card" onclick="selectSpecies(this, '상수리나무', 12)">
+        <div class="s-icon">🌳</div>
+        <div class="s-name">상수리나무</div>
+        <div class="s-rate">12 kg/년</div>
+      </div>
+      <div class="species-card" onclick="selectSpecies(this, '단풍나무', 9)">
+        <div class="s-icon">🍁</div>
+        <div class="s-name">단풍나무</div>
+        <div class="s-rate">9 kg/년</div>
+      </div>
+      <div class="species-card" onclick="selectSpecies(this, '은행나무', 8)">
+        <div class="s-icon">🌿</div>
+        <div class="s-name">은행나무</div>
+        <div class="s-rate">8 kg/년</div>
+      </div>
+    </div>
+
+    <div class="slider-row">
+      <div class="slider-icon">🌱</div>
+      <div class="slider-wrap">
+        <div class="slider-name">심는 나무 수 (그루)</div>
+        <input type="range" id="treeCount" class="green" min="1" max="100" value="10" oninput="updateS3()">
+      </div>
+      <div class="slider-val green" id="treeVal">10</div>
+    </div>
+  </div>
+
+  <div class="stats-grid" style="margin-bottom:16px;">
+    <div class="stat-card">
+      <div class="stat-val" style="color:var(--green)" id="treeName">소나무</div>
+      <div class="stat-unit">선택된 수종</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-val" style="color:var(--amber)" id="absTotal">70</div>
+      <div class="stat-unit">총 CO₂ 흡수 (kg/년)</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-val" style="color:var(--accent)" id="petBottle">1</div>
+      <div class="stat-unit">페트병 재활용 (개 환산)</div>
+    </div>
+  </div>
+
+  <div class="result-panel">
+    <div style="font-size:12px; font-weight:700; color:var(--muted); margin-bottom:10px; letter-spacing:1px;">📈 수종별 대응관계 비교 (나무 수 ↔ CO₂ 흡수량)</div>
+    <div class="chart-area" style="height:220px;">
+      <canvas id="treeChart"></canvas>
+    </div>
+    <div style="margin-top:12px; background:var(--green-dim); border:1px solid var(--green); border-radius:8px; padding:14px; font-size:13px; line-height:1.7;">
+      <strong>🔎 교란변수 발견:</strong> 같은 수의 나무를 심어도 <strong>수종</strong>이 다르면 탄소흡수량이 달라져요.
+      나무 수만 보면 안 되고, <strong>수종(교란변수)</strong>도 함께 봐야 정확한 비교가 가능합니다!
+    </div>
+
+    <!-- 예측 퀴즈 -->
+    <div class="quiz-box" style="margin-top:12px;">
+      <p>🎯 예측 퀴즈: 상수리나무 20그루의 연간 CO₂ 흡수량은?</p>
+      <div class="quiz-opts">
+        <button class="quiz-opt" onclick="checkQuiz3(this, false)">① 140 kg</button>
+        <button class="quiz-opt" onclick="checkQuiz3(this, true)">② 240 kg</button>
+        <button class="quiz-opt" onclick="checkQuiz3(this, false)">③ 180 kg</button>
+        <button class="quiz-opt" onclick="checkQuiz3(this, false)">④ 300 kg</button>
+      </div>
+      <div class="quiz-result" id="quiz3Result"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== SCREEN 4: 탄소발자국 ==================== -->
+<div id="s4" class="screen">
+  <div class="screen-header">
+    <div class="screen-tag">Screen 04 · 기후행동 성찰</div>
+    <div class="screen-title">나의 하루 탄소발자국은 얼마일까?</div>
+    <div class="screen-desc">오늘 내 생활 선택들이 탄소를 얼마나 만들었는지 계산해보고, 나무 몇 그루가 필요한지 알아봐요.</div>
+  </div>
+
+  <div class="cf-grid">
+    <div class="cf-section">
+      <h3>🍽️ 음식</h3>
+      <div class="cf-item">
+        <div class="cf-item-icon">🍚</div>
+        <div class="cf-item-label">
+          <div style="font-size:12px; font-weight:600;">아침</div>
+          <select class="cf-select" id="food1" onchange="updateCF()">
+            <option value="0.1">시리얼·빵 (낮은 탄소)</option>
+            <option value="0.3" selected>밥·국 (보통)</option>
+            <option value="0.8">육류 반찬 포함 (높음)</option>
+          </select>
+        </div>
+      </div>
+      <div class="cf-item">
+        <div class="cf-item-icon">🍱</div>
+        <div class="cf-item-label">
+          <div style="font-size:12px; font-weight:600;">점심</div>
+          <select class="cf-select" id="food2" onchange="updateCF()">
+            <option value="0.2">채식 위주</option>
+            <option value="0.5" selected>일반 급식</option>
+            <option value="1.2">고기 메인 (높음)</option>
+          </select>
+        </div>
+      </div>
+      <div class="cf-item">
+        <div class="cf-item-icon">🍲</div>
+        <div class="cf-item-label">
+          <div style="font-size:12px; font-weight:600;">저녁</div>
+          <select class="cf-select" id="food3" onchange="updateCF()">
+            <option value="0.2">채식 위주</option>
+            <option value="0.5" selected>일반 식사</option>
+            <option value="1.5">삼겹살·고기 (매우 높음)</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <div class="cf-section">
+      <h3>🚗 교통 & 생활</h3>
+      <div class="cf-item">
+        <div class="cf-item-icon">🏫</div>
+        <div class="cf-item-label">
+          <div style="font-size:12px; font-weight:600;">등교 방법</div>
+          <select class="cf-select" id="trans" onchange="updateCF()">
+            <option value="0">걸어서 (0)</option>
+            <option value="0.1" selected>버스·지하철</option>
+            <option value="0.5">자가용</option>
+          </select>
+        </div>
+      </div>
+      <div class="cf-item">
+        <div class="cf-item-icon">💻</div>
+        <div class="cf-item-label">
+          <div style="font-size:12px; font-weight:600;">전자기기 사용</div>
+          <select class="cf-select" id="device" onchange="updateCF()">
+            <option value="0.05">1시간 이내</option>
+            <option value="0.15" selected>2~3시간</option>
+            <option value="0.3">4시간 이상</option>
+          </select>
+        </div>
+      </div>
+      <div class="cf-item">
+        <div class="cf-item-icon">♻️</div>
+        <div class="cf-item-label">
+          <div style="font-size:12px; font-weight:600;">오늘 분리수거</div>
+          <select class="cf-select" id="recycle" onchange="updateCF()">
+            <option value="-0.05">잘 했어요 (−0.05)</option>
+            <option value="0" selected>보통이에요</option>
+            <option value="0.1">거의 안 했어요</option>
+          </select>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="cf-result">
+    <div style="font-size:12px; font-weight:700; color:var(--muted); letter-spacing:1px; margin-bottom:8px;">오늘 나의 탄소발자국</div>
+    <div class="cf-total-val" id="cfTotal">1.3</div>
+    <div class="cf-total-unit">kg CO₂ / 하루</div>
+
+    <div class="cf-trees">
+      <span class="trees-num" id="cfTrees">68</span>
+      그루의 소나무가 1년간 흡수해야 하는 양이에요 (×365일)<br>
+      <span style="font-size:12px; color:var(--muted); margin-top:4px; display:block;">나무 1그루당 연간 약 7kg 흡수 기준</span>
+    </div>
+
+    <div id="cfMessage" style="margin-top:14px; font-size:14px; line-height:1.6;"></div>
+  </div>
+</div>
+
+<script>
+// ===== UTILITY =====
+function updateSliderGradient(el) {
+  if (!el) return;
+  const min = +el.min, max = +el.max, val = +el.value;
+  const pct = ((val - min) / (max - min)) * 100;
+  const color = el.classList.contains('green') ? '#22c55e'
+              : el.classList.contains('amber') ? '#f59e0b'
+              : el.classList.contains('red') ? '#ef4444'
+              : '#3b82f6';
+  el.style.background = `linear-gradient(to right, ${color} ${pct}%, #334155 ${pct}%)`;
+}
+
+function calcReservoir(rain, temp, wind) {
+  return Math.max(5, Math.min(95, 40 + 0.35 * rain - 0.4 * (temp - 20) - 0.6 * wind));
+}
+
+function updateReservoir(pct, tankId, pctId, statusId) {
+  const tank = document.getElementById(tankId);
+  const pctEl = document.getElementById(pctId);
+  const statusEl = statusId ? document.getElementById(statusId) : null;
+  if (!tank || !pctEl) return;
+  const rounded = Math.round(pct);
+  tank.style.height = pct + '%';
+  pctEl.textContent = rounded + '%';
+  const color = pct < 30 ? '#ef4444' : pct < 50 ? '#f59e0b' : '#3b82f6';
+  pctEl.style.color = color;
+  tank.style.background = `linear-gradient(to bottom, ${color}aa, ${color})`;
+
+  if (statusEl) {
+    if (pct < 25) {
+      statusEl.textContent = '⚠️ 심각한 가뭄 위험!';
+      statusEl.style.background = 'var(--red-dim)';
+      statusEl.style.color = 'var(--red)';
+      statusEl.style.borderColor = 'var(--red)';
+    } else if (pct < 40) {
+      statusEl.textContent = '⚠️ 가뭄 주의';
+      statusEl.style.background = 'var(--amber-dim)';
+      statusEl.style.color = 'var(--amber)';
+      statusEl.style.borderColor = 'var(--amber)';
+    } else if (pct > 85) {
+      statusEl.textContent = '🌊 홍수 방류 위험!';
+      statusEl.style.background = 'var(--blue-dim)';
+      statusEl.style.color = '#60a5fa';
+      statusEl.style.borderColor = '#60a5fa';
+    } else if (pct > 70) {
+      statusEl.textContent = '💧 여유 있음';
+      statusEl.style.background = 'var(--green-dim)';
+      statusEl.style.color = 'var(--green)';
+      statusEl.style.borderColor = 'var(--green)';
+    } else {
+      statusEl.textContent = '✅ 정상';
+      statusEl.style.background = 'var(--blue-dim)';
+      statusEl.style.color = 'var(--blue)';
+      statusEl.style.borderColor = 'var(--blue)';
+    }
+  }
+}
+
+// ===== SCREEN 0: TREND =====
+// Season data: [spring, summer, autumn, winter] in days
+// Based on KMA 113yr report + SSP5-8.5 projections
+function getSeasonDays(year) {
+  // Past 30yr (1912-1940) baseline: spring=89, summer=98, autumn=95, winter=83 (≈365)
+  // Recent 30yr (1995-2024): spring=94, summer=123, autumn=87, winter=61
+  // Future 2090 SSP5-8.5: summer=173
+  const y0 = 1920, y1 = 2024, yFar = 2090;
+  if (year <= 1940) {
+    return { spring: 89, summer: 98, autumn: 95, winter: 83 };
+  } else if (year <= 2024) {
+    const t = (year - 1940) / (2024 - 1940);
+    return {
+      spring: Math.round(89 + t * 5),
+      summer: Math.round(98 + t * 25),
+      autumn: Math.round(95 + t * (-8)),
+      winter: Math.round(83 - t * 22)
+    };
+  } else {
+    const t = (year - 2024) / (yFar - 2024);
+    const base = { spring: 94, summer: 123, autumn: 87, winter: 61 };
+    return {
+      spring: Math.round(base.spring - t * 10),
+      summer: Math.round(base.summer + t * 50),
+      autumn: Math.round(base.autumn - t * 17),
+      winter: Math.round(base.winter - t * 23)
+    };
+  }
+}
+
+function updateSeasonBar() {
+  const year = +document.getElementById('yearSlider').value;
+  document.getElementById('yearDisplay').textContent = year;
+  updateSliderGradient(document.getElementById('yearSlider'));
+
+  const d = getSeasonDays(year);
+  const total = d.spring + d.summer + d.autumn + d.winter;
+  const bar = document.getElementById('seasonBar');
+  bar.innerHTML = `
+    <div class="season-seg" style="flex:${d.spring}; background:#16a34a; color:white; min-width:30px;">봄<br>${d.spring}일</div>
+    <div class="season-seg" style="flex:${d.summer}; background:#ef4444; color:white; min-width:40px;">여름<br>${d.summer}일</div>
+    <div class="season-seg" style="flex:${d.autumn}; background:#f59e0b; color:#0f172a; min-width:30px;">가을<br>${d.autumn}일</div>
+    <div class="season-seg" style="flex:${d.winter}; background:#93c5fd; color:#0f172a; min-width:30px;">겨울<br>${d.winter}일</div>
+  `;
+
+  let summerNote = '';
+  if (year <= 1940) summerNote = '과거 기준 여름: 98일 (약 3개월)';
+  else if (year <= 2024) summerNote = `현재 여름: ${d.summer}일 — 최근 30년간 25일 늘었어요!`;
+  else summerNote = `미래 예측 여름: ${d.summer}일 — SSP5-8.5 시나리오 기준`;
+
+  let riskNote = '';
+  if (d.summer > 130) riskNote = '🔴 <strong>홍수·가뭄 위험 모두 상승!</strong> 집중호우가 더 많아지고, 비 없는 기간도 길어져요.';
+  else if (d.summer > 110) riskNote = '🟡 <strong>가뭄·홍수 위험 증가 중</strong> — 지금 이미 변화를 느낄 수 있어요.';
+  else riskNote = '🟢 아직 비교적 안전한 계절 구조예요.';
+
+  document.getElementById('seasonSummary').innerHTML = `
+    <strong>📅 ${year}년 계절 구성</strong><br>
+    ${summerNote}<br>
+    봄 ${d.spring}일 · 여름 ${d.summer}일 · 가을 ${d.autumn}일 · 겨울 ${d.winter}일<br>
+    <br>${riskNote}
+    ${year > 2024 ? '<br><span style="font-size:11px;color:var(--muted);">* 미래 값은 SSP5-8.5(고탄소 시나리오) 기반 전망치이며, 온실가스 감축에 따라 달라질 수 있어요.</span>' : ''}
+  `;
+
+  if (s0Charts.ready) { updateTrendDraw(); drawRainfallTrend(); }
+}
+
+const s0Charts = { ready: false };
+
+function drawTrendCharts() {
+  updateTrendDraw();
+  drawRainfallTrend();
+}
+
+// ===== TREND DRAW: student interactive =====
+const histData = [
+  { y: 1920, v: 97 }, { y: 1930, v: 96 }, { y: 1940, v: 98 },
+  { y: 1950, v: 100 }, { y: 1960, v: 102 }, { y: 1970, v: 104 },
+  { y: 1980, v: 107 }, { y: 1990, v: 110 }, { y: 2000, v: 114 },
+  { y: 2010, v: 118 }, { y: 2020, v: 121 }, { y: 2024, v: 123 }
+];
+
+// Optimal trendline (precomputed linear regression on histData only)
+function computeOptimal() {
+  const n = histData.length;
+  const sx = histData.reduce((s,d) => s+d.y, 0);
+  const sy = histData.reduce((s,d) => s+d.v, 0);
+  const sxy = histData.reduce((s,d) => s+d.y*d.v, 0);
+  const sx2 = histData.reduce((s,d) => s+d.y*d.y, 0);
+  const slope = (n*sxy - sx*sy) / (n*sx2 - sx*sx);
+  const intercept = (sy - slope*sx) / n;
+  return { slope, intercept };
+}
+const optimal = computeOptimal(); // slope≈0.247, at y=1970 intercept adjusts
+
+function lineVal(year, slope, interceptAdj) {
+  // Use y=1970 as anchor: val = optimal.intercept + optimal.slope*year + interceptAdj... 
+  // Simpler: line passes through (1970, baseline) with given slope
+  // baseline at 1970 ≈ optimal value
+  const base1970 = optimal.slope * 1970 + optimal.intercept;
+  return base1970 + slope * (year - 1970) + interceptAdj;
+}
+
+function computeSSE(slope, interceptAdj) {
+  return histData.reduce((s, d) => {
+    const pred = lineVal(d.y, slope, interceptAdj);
+    return s + Math.pow(d.v - pred, 2);
+  }, 0);
+}
+
+function updateTrendDraw() {
+  const slope = +document.getElementById('trendSlope').value;
+  const intAdj = +document.getElementById('trendIntercept').value / 10; // scale down
+  document.getElementById('trendSlopeVal').textContent = slope.toFixed(2) + '일/년';
+  document.getElementById('trendInterceptVal').textContent = (intAdj >= 0 ? '+' : '') + intAdj.toFixed(0);
+  updateSliderGradient(document.getElementById('trendSlope'));
+  updateSliderGradient(document.getElementById('trendIntercept'));
+
+  const sse = computeSSE(slope, intAdj);
+  const optSSE = computeSSE(optimal.slope, 0);
+  const ratio = Math.min(1, sse / (optSSE * 8));
+
+  document.getElementById('sseVal').textContent = Math.round(sse);
+  const bar = document.getElementById('sseBar');
+  const badge = document.getElementById('sseBadge');
+  const sseColor = sse < optSSE * 1.5 ? '#22c55e' : sse < optSSE * 3 ? '#f59e0b' : '#ef4444';
+  bar.style.width = (ratio * 100) + '%';
+  bar.style.background = sseColor;
+  document.getElementById('sseVal').style.color = sseColor;
+
+  if (sse < optSSE * 1.2) {
+    badge.textContent = '🎉 최적 추세선!';
+    badge.style.background = 'var(--green-dim)';
+    badge.style.color = 'var(--green)';
+  } else if (sse < optSSE * 2) {
+    badge.textContent = '👍 거의 다 왔어요!';
+    badge.style.background = 'var(--amber-dim)';
+    badge.style.color = 'var(--amber)';
+  } else {
+    badge.textContent = '직선을 더 조절해봐요';
+    badge.style.background = 'var(--surface2)';
+    badge.style.color = 'var(--muted)';
+  }
+
+  // 2050 prediction
+  const pred2050 = lineVal(2050, slope, intAdj);
+  const predBox = document.getElementById('trendPredBox');
+  if (sse < optSSE * 1.2) {
+    predBox.innerHTML = `<strong>🎉 최적 추세선 발견!</strong> 이 추세선으로 예측하면 —
+    <strong>2050년 여름: 약 ${Math.round(pred2050)}일</strong>, <strong>2090년 여름: 약 ${Math.round(lineVal(2090, slope, intAdj))}일</strong>이에요.
+    지금 5학년 학생들이 어른이 됐을 때 여름이 이렇게 길어질 수 있습니다!
+    <br><br>이렇게 되면 <strong style="color:#fca5a5">가뭄과 홍수가 더 심해지고</strong>, 물 관리가 지금보다 훨씬 중요해져요.`;
+  } else {
+    predBox.innerHTML = `<strong>📍 내 추세선으로 예측 (현재):</strong>
+    2050년 여름 ≈ <strong>${Math.round(pred2050)}일</strong> — 하지만 틈² 합계가 아직 커요.
+    슬라이더를 조절해서 <strong style="color:#fca5a5">틈² 합계를 더 줄여봐요!</strong>`;
+  }
+
+  drawSummerTrend(slope, intAdj);
+}
+
+function drawSummerTrend(studentSlope, studentIntAdj) {
+  const canvas = document.getElementById('summerTrendChart');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  canvas.width = canvas.offsetWidth * window.devicePixelRatio;
+  canvas.height = canvas.offsetHeight * window.devicePixelRatio;
+  ctx.scale(window.devicePixelRatio, window.devicePixelRatio);
+  const w = canvas.offsetWidth, h = canvas.offsetHeight;
+  ctx.clearRect(0, 0, w, h);
+
+  const m = { t: 28, r: 24, b: 36, l: 50 };
+  const pw = w - m.l - m.r, ph = h - m.t - m.b;
+
+  const allY = [1920, 2090], allV = [85, 175];
+  const toX = yr => m.l + ((yr - allY[0]) / (allY[1] - allY[0])) * pw;
+  const toYv = v  => m.t + ph - ((v - allV[0]) / (allV[1] - allV[0])) * ph;
+
+  // ── Grid ──
+  ctx.strokeStyle = 'rgba(51,65,85,0.5)'; ctx.lineWidth = 0.5;
+  [90, 100, 110, 120, 130, 140, 150, 160, 170].forEach(v => {
+    const y = toYv(v);
+    ctx.beginPath(); ctx.moveTo(m.l, y); ctx.lineTo(m.l + pw, y); ctx.stroke();
+    if (v % 20 === 0) {
+      ctx.fillStyle = '#64748b'; ctx.font = '10px sans-serif';
+      ctx.fillText(v + '일', 2, y + 4);
+    }
+  });
+  [1920, 1950, 1980, 2010, 2040, 2070].forEach(yr => {
+    const x = toX(yr);
+    ctx.beginPath(); ctx.moveTo(x, m.t); ctx.lineTo(x, m.t + ph); ctx.stroke();
+    ctx.fillStyle = '#64748b'; ctx.font = '10px sans-serif';
+    ctx.fillText(yr, x - 14, m.t + ph + 14);
+  });
+
+  // ── 2024 divider ──
+  ctx.strokeStyle = 'rgba(148,163,184,0.4)'; ctx.setLineDash([4,4]);
+  ctx.beginPath(); ctx.moveTo(toX(2024), m.t); ctx.lineTo(toX(2024), m.t+ph); ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.fillStyle = '#94a3b8'; ctx.font = '9px sans-serif';
+  ctx.fillText('현재', toX(2024)-16, m.t+10);
+  ctx.fillText('미래→', toX(2024)+4, m.t+10);
+
+  // ── Student trendline (full range + extrapolation) ──
+  const optSSE = computeSSE(optimal.slope, 0);
+  const sse = computeSSE(studentSlope, studentIntAdj);
+  const isGood = sse < optSSE * 1.2;
+  const lineColor = isGood ? '#22c55e' : '#f59e0b';
+
+  // Draw line across full range (including future)
+  ctx.beginPath();
+  ctx.strokeStyle = lineColor;
+  ctx.lineWidth = 2.5;
+  ctx.moveTo(toX(1920), toYv(lineVal(1920, studentSlope, studentIntAdj)));
+  ctx.lineTo(toX(2024), toYv(lineVal(2024, studentSlope, studentIntAdj)));
+  ctx.stroke();
+  // Future extension: dashed, same color
+  ctx.beginPath();
+  ctx.strokeStyle = lineColor;
+  ctx.lineWidth = 2;
+  ctx.setLineDash([6,4]);
+  ctx.moveTo(toX(2024), toYv(lineVal(2024, studentSlope, studentIntAdj)));
+  ctx.lineTo(toX(2090), toYv(lineVal(2090, studentSlope, studentIntAdj)));
+  ctx.stroke();
+  ctx.setLineDash([]);
+
+  // Label at 2090
+  const pred2090 = lineVal(2090, studentSlope, studentIntAdj);
+  ctx.fillStyle = lineColor; ctx.font = 'bold 10px sans-serif';
+  ctx.fillText('2090≈' + Math.round(pred2090) + '일', toX(2070), toYv(pred2090) - 7);
+
+  // ── Residual lines (틈) ──
+  histData.forEach(d => {
+    const px = toX(d.y);
+    const py_data = toYv(d.v);
+    const py_line = toYv(lineVal(d.y, studentSlope, studentIntAdj));
+    if (Math.abs(py_data - py_line) > 1) {
+      ctx.beginPath();
+      ctx.strokeStyle = 'rgba(239,68,68,0.7)';
+      ctx.lineWidth = 1.5;
+      ctx.moveTo(px, py_data);
+      ctx.lineTo(px, py_line);
+      ctx.stroke();
+      // Brackets at ends
+      ctx.beginPath();
+      ctx.strokeStyle = 'rgba(239,68,68,0.5)';
+      ctx.lineWidth = 1;
+      ctx.moveTo(px - 3, py_line); ctx.lineTo(px + 3, py_line);
+      ctx.stroke();
+    }
+  });
+
+  // ── Historical observation dots (on top) ──
+  histData.forEach(d => {
+    ctx.beginPath();
+    ctx.arc(toX(d.y), toYv(d.v), 5, 0, Math.PI*2);
+    ctx.fillStyle = '#3b82f6'; ctx.fill();
+    ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 1.5; ctx.stroke();
+  });
+
+  // ── Legend ──
+  ctx.fillStyle = '#3b82f6'; ctx.font = 'bold 11px sans-serif';
+  ctx.fillText('● 관측값', m.l + pw - 130, m.t + 16);
+  ctx.fillStyle = lineColor;
+  ctx.fillText(isGood ? '✓ 내 추세선 (최적!)' : '/ 내 추세선', m.l + pw - 130, m.t + 30);
+  ctx.fillStyle = 'rgba(239,68,68,0.8)';
+  ctx.fillText('| 틈(잔차)', m.l + pw - 130, m.t + 44);
+
+  // ── Y label ──
+  ctx.save(); ctx.translate(12, m.t + ph/2);
+  ctx.rotate(-Math.PI/2);
+  ctx.fillStyle = '#94a3b8'; ctx.font = '10px sans-serif';
+  ctx.fillText('여름 길이 (일수)', -30, 0);
+  ctx.restore();
+}
+
+function drawRainfallTrend() {
+  const canvas = document.getElementById('rainfallTrendChart');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  canvas.width = canvas.offsetWidth * window.devicePixelRatio;
+  canvas.height = canvas.offsetHeight * window.devicePixelRatio;
+  ctx.scale(window.devicePixelRatio, window.devicePixelRatio);
+  const w = canvas.offsetWidth, h = canvas.offsetHeight;
+  ctx.clearRect(0, 0, w, h);
+
+  const m = { t: 20, r: 80, b: 36, l: 50 };
+  const pw = w - m.l - m.r, ph = h - m.t - m.b;
+
+  // annual rainfall trend data (approx)
+  const rainfallData = [
+    { y: 1920, rain: 1050, days: 118 },
+    { y: 1940, rain: 1070, days: 115 },
+    { y: 1960, rain: 1100, days: 112 },
+    { y: 1980, rain: 1130, days: 110 },
+    { y: 2000, rain: 1180, days: 106 },
+    { y: 2010, rain: 1200, days: 104 },
+    { y: 2020, rain: 1230, days: 101 },
+    { y: 2024, rain: 1250, days: 100 }
+  ];
+
+  const years = [1920, 2024];
+  const rainRange = [1000, 1300];
+  const daysRange = [95, 125];
+
+  const toX = y => m.l + ((y - years[0]) / (years[1] - years[0])) * pw;
+  const toYRain = v => m.t + ph - ((v - rainRange[0]) / (rainRange[1] - rainRange[0])) * ph;
+  const toYDays = v => m.t + ph - ((v - daysRange[0]) / (daysRange[1] - daysRange[0])) * ph;
+
+  // Grid
+  ctx.strokeStyle = 'rgba(51,65,85,0.4)';
+  ctx.lineWidth = 0.5;
+  [1000, 1100, 1200, 1300].forEach(v => {
+    const y = toYRain(v);
+    ctx.beginPath(); ctx.moveTo(m.l, y); ctx.lineTo(m.l + pw, y); ctx.stroke();
+    ctx.fillStyle = '#64748b'; ctx.font = '10px sans-serif';
+    ctx.fillText(v + 'mm', 2, y + 4);
+  });
+  [1920, 1950, 1980, 2010, 2024].forEach(yr => {
+    const x = toX(yr);
+    ctx.beginPath(); ctx.moveTo(x, m.t); ctx.lineTo(x, m.t + ph); ctx.stroke();
+    ctx.fillStyle = '#64748b'; ctx.font = '10px sans-serif';
+    ctx.fillText(yr, x - 14, m.t + ph + 14);
+  });
+
+  // Rainfall line (increasing)
+  ctx.beginPath();
+  ctx.strokeStyle = '#3b82f6';
+  ctx.lineWidth = 2.5;
+  rainfallData.forEach((d, i) => {
+    const x = toX(d.y), y = toYRain(d.rain);
+    i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+  });
+  ctx.stroke();
+
+  // Days line (decreasing) — second axis
+  ctx.beginPath();
+  ctx.strokeStyle = '#f59e0b';
+  ctx.lineWidth = 2;
+  ctx.setLineDash([4, 3]);
+  rainfallData.forEach((d, i) => {
+    const x = toX(d.y), y = toYDays(d.days);
+    i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+  });
+  ctx.stroke();
+  ctx.setLineDash([]);
+
+  // Arrows indicating direction
+  ctx.fillStyle = '#3b82f6'; ctx.font = 'bold 11px sans-serif';
+  ctx.fillText('↑ 연간 강수량', m.l + pw + 4, toYRain(1250) + 4);
+  ctx.fillStyle = '#f59e0b';
+  ctx.fillText('↓ 강수일수', m.l + pw + 4, toYDays(100) + 4);
+
+  // Dots
+  rainfallData.forEach(d => {
+    ctx.beginPath();
+    ctx.arc(toX(d.y), toYRain(d.rain), 4, 0, Math.PI * 2);
+    ctx.fillStyle = '#3b82f6'; ctx.fill();
+    ctx.beginPath();
+    ctx.arc(toX(d.y), toYDays(d.days), 4, 0, Math.PI * 2);
+    ctx.fillStyle = '#f59e0b'; ctx.fill();
+  });
+
+  ctx.fillStyle = '#94a3b8'; ctx.font = '10px sans-serif';
+  ctx.fillText('연도', m.l + pw / 2, m.t + ph + 28);
+}
+
+// ===== SCREEN 1 =====
+function updateS1() {
+  const rain = +document.getElementById('rain1').value;
+  const temp = +document.getElementById('temp1').value;
+  const wind = +document.getElementById('wind1').value;
+
+  document.getElementById('rainVal1').textContent = rain;
+  document.getElementById('tempVal1').textContent = temp;
+  document.getElementById('windVal1').textContent = wind.toFixed(1);
+  document.getElementById('rainStat').textContent = rain;
+  document.getElementById('tempStat').textContent = temp;
+  document.getElementById('windStat').textContent = wind.toFixed(1);
+
+  ['rain1','temp1','wind1'].forEach(id => updateSliderGradient(document.getElementById(id)));
+
+  const pct = calcReservoir(rain, temp, wind);
+  updateReservoir(pct, 'waterLevel', 'pctDisplay', 'reservoirStatus');
+  drawLineChart(rain, temp, wind);
+}
+
+function drawLineChart(curRain, curTemp, curWind) {
+  const canvas = document.getElementById('lineChart1');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  canvas.width = canvas.offsetWidth * window.devicePixelRatio;
+  canvas.height = canvas.offsetHeight * window.devicePixelRatio;
+  ctx.scale(window.devicePixelRatio, window.devicePixelRatio);
+  const w = canvas.offsetWidth, h = canvas.offsetHeight;
+  ctx.clearRect(0, 0, w, h);
+
+  const margin = { t: 20, r: 20, b: 30, l: 40 };
+  const pw = w - margin.l - margin.r, ph = h - margin.t - margin.b;
+
+  // Grid
+  ctx.strokeStyle = 'rgba(51,65,85,0.6)'; ctx.lineWidth = 0.5;
+  for (let i = 0; i <= 4; i++) {
+    const y = margin.t + ph - (i / 4) * ph;
+    ctx.beginPath(); ctx.moveTo(margin.l, y); ctx.lineTo(margin.l + pw, y); ctx.stroke();
+    ctx.fillStyle = '#64748b'; ctx.font = '10px sans-serif';
+    ctx.fillText((i * 25) + '%', 2, y + 4);
+  }
+
+  // Danger zones
+  ctx.fillStyle = 'rgba(239,68,68,0.07)';
+  ctx.fillRect(margin.l, margin.t + ph - 0.25 * ph, pw, 0.25 * ph); // below 25%
+  ctx.fillStyle = 'rgba(59,130,246,0.07)';
+  ctx.fillRect(margin.l, margin.t, pw, ph - 0.85 * ph); // above 85%
+  ctx.fillStyle = 'rgba(239,68,68,0.5)'; ctx.font = '9px sans-serif';
+  ctx.fillText('가뭄위험', margin.l + 4, margin.t + ph - 2);
+  ctx.fillStyle = 'rgba(59,130,246,0.5)';
+  ctx.fillText('홍수방류', margin.l + 4, margin.t + 10);
+
+  // Rain curve
+  ctx.beginPath(); ctx.strokeStyle = '#22c55e'; ctx.lineWidth = 2;
+  for (let r = 0; r <= 80; r += 2) {
+    const res = calcReservoir(r, curTemp, curWind);
+    const x = margin.l + (r / 80) * pw;
+    const y = margin.t + ph - (res / 100) * ph;
+    r === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+  }
+  ctx.stroke();
+
+  // Current point
+  const curRes = calcReservoir(curRain, curTemp, curWind);
+  const cx = margin.l + (curRain / 80) * pw;
+  const cy = margin.t + ph - (curRes / 100) * ph;
+  ctx.beginPath(); ctx.arc(cx, cy, 6, 0, Math.PI * 2);
+  ctx.fillStyle = '#22c55e'; ctx.fill();
+  ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2; ctx.stroke();
+
+  ctx.fillStyle = '#94a3b8'; ctx.font = '10px sans-serif';
+  ctx.fillText('← 강수량 (0 ~ 80mm) →', margin.l + pw / 2 - 60, h - 5);
+}
+
+// ===== SCREEN 2 =====
+let isLocked = false;
+
+function toggleLock() {
+  isLocked = !isLocked;
+  const btn = document.getElementById('lockBtn');
+  const ctrl = document.getElementById('rainCtrl2');
+  if (isLocked) {
+    btn.textContent = '🔒 강수량 고정 ON';
+    btn.classList.add('locked');
+    ctrl.style.opacity = '0.4';
+    ctrl.querySelector('input').disabled = true;
+  } else {
+    btn.textContent = '🔓 강수량 고정 OFF';
+    btn.classList.remove('locked');
+    ctrl.style.opacity = '1';
+    ctrl.querySelector('input').disabled = false;
+  }
+  updateS2();
+}
+
+function updateS2() {
+  const temp = +document.getElementById('temp2').value;
+  const rain = isLocked ? 40 : +document.getElementById('rain2').value;
+
+  document.getElementById('tempVal2').textContent = temp;
+  document.getElementById('rainVal2').textContent = rain;
+
+  updateSliderGradient(document.getElementById('temp2'));
+  if (!isLocked) updateSliderGradient(document.getElementById('rain2'));
+
+  let effectiveRain = rain;
+  if (!isLocked) {
+    effectiveRain = Math.min(80, rain + (temp - 20) * 1.5);
+  }
+
+  const pct = calcReservoir(effectiveRain, temp, 4);
+  updateReservoir(pct, 'waterLevel2', 'pctDisplay2');
+
+  const msg = document.getElementById('confoundMsg');
+  if (isLocked) {
+    msg.style.background = 'rgba(34,197,94,0.15)';
+    msg.style.borderColor = '#22c55e';
+    msg.innerHTML = '<strong style="color:#22c55e">✅ 교란변수 통제 완료!</strong><br>강수량을 고정했더니 → 기온이 높아질수록 저수율이 줄어드는 진짜 관계가 보입니다. 이것이 기온의 진짜 영향(음의 대응 관계)!';
+  } else {
+    msg.style.background = 'rgba(245,158,11,0.15)';
+    msg.style.borderColor = '#f59e0b';
+    msg.innerHTML = '<strong style="color:#f59e0b">⚠️ 교란변수 주의!</strong><br>강수량이 자유롭게 변할 때, 기온과 저수율은 양의 관계처럼 보일 수 있어요. 이건 장마철의 함정!';
+  }
+}
+
+// ===== SCREEN 3 =====
+let selectedRate = 7, selectedName = '소나무';
+
+function selectSpecies(el, name, rate) {
+  document.querySelectorAll('.species-card').forEach(c => c.classList.remove('selected'));
+  el.classList.add('selected');
+  selectedRate = rate; selectedName = name;
+  updateS3();
+}
+
+function updateS3() {
+  const count = +document.getElementById('treeCount').value;
+  document.getElementById('treeVal').textContent = count;
+  updateSliderGradient(document.getElementById('treeCount'));
+
+  const total = selectedRate * count;
+  document.getElementById('treeName').textContent = selectedName;
+  document.getElementById('absTotal').textContent = total;
+  document.getElementById('petBottle').textContent = Math.floor(total / 0.01);
+
+  drawTreeChart(count);
+}
+
+function drawTreeChart(curCount) {
+  const canvas = document.getElementById('treeChart');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  canvas.width = canvas.offsetWidth * window.devicePixelRatio;
+  canvas.height = canvas.offsetHeight * window.devicePixelRatio;
+  ctx.scale(window.devicePixelRatio, window.devicePixelRatio);
+  const w = canvas.offsetWidth, h = canvas.offsetHeight;
+  ctx.clearRect(0, 0, w, h);
+
+  const margin = { t: 10, r: 20, b: 30, l: 50 };
+  const pw = w - margin.l - margin.r, ph = h - margin.t - margin.b;
+
+  const species = [
+    { name: '소나무', rate: 7, color: '#22c55e' },
+    { name: '상수리나무', rate: 12, color: '#3b82f6' },
+    { name: '단풍나무', rate: 9, color: '#f59e0b' },
+    { name: '은행나무', rate: 8, color: '#a855f7' },
+  ];
+  const maxY = 12 * 100;
+
+  ctx.strokeStyle = 'rgba(51,65,85,0.5)'; ctx.lineWidth = 0.5;
+  for (let i = 0; i <= 4; i++) {
+    const y = margin.t + ph - (i / 4) * ph;
+    ctx.beginPath(); ctx.moveTo(margin.l, y); ctx.lineTo(margin.l + pw, y); ctx.stroke();
+    ctx.fillStyle = '#64748b'; ctx.font = '10px sans-serif';
+    ctx.fillText(Math.round((i / 4) * maxY) + 'kg', 0, y + 4);
+  }
+
+  species.forEach(sp => {
+    ctx.beginPath();
+    ctx.strokeStyle = sp.name === selectedName ? sp.color : sp.color + '55';
+    ctx.lineWidth = sp.name === selectedName ? 2.5 : 1;
+    for (let n = 0; n <= 100; n += 2) {
+      const x = margin.l + (n / 100) * pw;
+      const y = margin.t + ph - ((sp.rate * n) / maxY) * ph;
+      n === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+
+    if (sp.name === selectedName) {
+      const cx = margin.l + (curCount / 100) * pw;
+      const cy = margin.t + ph - ((sp.rate * curCount) / maxY) * ph;
+      ctx.beginPath(); ctx.arc(cx, cy, 6, 0, Math.PI * 2);
+      ctx.fillStyle = sp.color; ctx.fill();
+      ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2; ctx.stroke();
+    }
+  });
+  ctx.fillStyle = '#94a3b8'; ctx.font = '10px sans-serif';
+  ctx.fillText('← 나무 수 (0 ~ 100그루) →', margin.l + pw / 2 - 70, h - 5);
+}
+
+// ===== SCREEN 4 =====
+function updateCF() {
+  const food = +document.getElementById('food1').value + +document.getElementById('food2').value + +document.getElementById('food3').value;
+  const trans = +document.getElementById('trans').value;
+  const device = +document.getElementById('device').value;
+  const recycle = +document.getElementById('recycle').value;
+
+  const total = Math.max(0, food + trans + device + recycle);
+  const yearlyTrees = Math.ceil((total * 365) / 7);
+
+  document.getElementById('cfTotal').textContent = total.toFixed(2);
+  document.getElementById('cfTrees').textContent = yearlyTrees;
+
+  const msg = document.getElementById('cfMessage');
+  if (total < 1) {
+    msg.innerHTML = '🌟 <strong style="color:#22c55e">훌륭해요!</strong> 오늘 탄소발자국이 매우 낮아요. 계속 이렇게 실천해요!';
+  } else if (total < 2) {
+    msg.innerHTML = '👍 <strong style="color:#3b82f6">잘 하고 있어요!</strong> 조금 더 노력하면 탄소를 더 줄일 수 있어요.';
+  } else {
+    msg.innerHTML = '💪 <strong style="color:#f59e0b">도전!</strong> 오늘은 탄소가 조금 많았어요. 내일은 채식 한 끼, 걸어서 등교해볼까요?';
+  }
+}
+
+// ===== QUIZ =====
+function checkQuiz1(el, correct) {
+  document.querySelectorAll('#s1 .quiz-opt').forEach(b => b.classList.remove('correct','wrong'));
+  el.classList.add(correct ? 'correct' : 'wrong');
+  const r = document.getElementById('quiz1Result');
+  if (correct) {
+    r.innerHTML = '<span style="color:var(--green)">✅ 정답! 40 + 0.35×50 − 0 − 0.6×4 = 40 + 17.5 − 2.4 ≈ 55.1% → 약 58%에 가까워요.</span>';
+  } else {
+    r.innerHTML = '<span style="color:var(--red)">❌ 다시 생각해봐요! 식 저수율 = 40 + 0.35×강수량 − 0.4×(기온−20) − 0.6×풍속을 적용해보세요.</span>';
+  }
+}
+function checkQuiz2(el, correct) {
+  document.querySelectorAll('#s2 .quiz-opt').forEach(b => b.classList.remove('correct','wrong'));
+  el.classList.add(correct ? 'correct' : 'wrong');
+  const r = document.getElementById('quiz2Result');
+  if (correct) {
+    r.innerHTML = '<span style="color:var(--green)">✅ 정답! 기온이 높아지면 물이 증발이 많아지고, 더 긴 여름 동안 비 없는 날이 늘어나 저수율이 내려갑니다. 기후변화가 가뭄 위험을 높이는 이유입니다!</span>';
+  } else {
+    r.innerHTML = '<span style="color:var(--red)">❌ 다시 생각해봐요! 기온이 높을수록 저수율은 어떻게 될까요? (음의 대응관계)</span>';
+  }
+}
+function checkQuiz3(el, correct) {
+  document.querySelectorAll('#s3 .quiz-opt').forEach(b => b.classList.remove('correct','wrong'));
+  el.classList.add(correct ? 'correct' : 'wrong');
+  const r = document.getElementById('quiz3Result');
+  if (correct) {
+    r.innerHTML = '<span style="color:var(--green)">✅ 정답! 상수리나무는 12 kg/그루/년이므로 12 × 20 = 240 kg이에요. 소나무(7×20=140kg)보다 100kg이나 더 흡수해요!</span>';
+  } else {
+    r.innerHTML = '<span style="color:var(--red)">❌ 다시 생각해봐요! △ = k × □ 식에서 상수리나무의 k는 얼마인가요?</span>';
+  }
+}
+
+// ===== NAV =====
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  const idx = ['s0','s1','s2','s3','s4'].indexOf(id);
+  document.querySelectorAll('.tab-btn')[idx].classList.add('active');
+
+  setTimeout(() => {
+    if (id === 's0') { s0Charts.ready = true; updateSeasonBar(); updateTrendDraw(); drawRainfallTrend(); }
+    if (id === 's1') updateS1();
+    if (id === 's2') updateS2();
+    if (id === 's3') updateS3();
+    if (id === 's4') updateCF();
+  }, 80);
+}
+
+// Init
+setTimeout(() => {
+  updateSliderGradient(document.getElementById('rain1'));
+  updateSliderGradient(document.getElementById('temp1'));
+  updateSliderGradient(document.getElementById('wind1'));
+  updateSliderGradient(document.getElementById('yearSlider'));
+  updateS1(); updateS2(); updateS3(); updateCF();
+}, 100);
+
+window.addEventListener('resize', () => {
+  const active = document.querySelector('.screen.active');
+  if (!active) return;
+  if (active.id === 's0') { updateTrendDraw(); drawRainfallTrend(); }
+  if (active.id === 's1') updateS1();
+  if (active.id === 's3') updateS3();
+});
+</script>
+</body>
+</html>
